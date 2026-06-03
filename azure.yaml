@@ -1,0 +1,57 @@
+name: in-it-website
+
+cpu: 1
+memory: 2Gi
+
+services:
+  frontend:
+    project: frontend/
+    host: appservice
+    language: node
+    config:
+      node_version: '18'
+    env:
+      VITE_API_BASE_URL: 'https://${{ secrets.APP_URL }}/api'
+      NODE_ENV: 'production'
+    
+  backend:
+    project: backend/
+    host: appservice
+    language: node
+    config:
+      node_version: '18'
+    env:
+      DATABASE_URL: "${{ secrets.DATABASE_URL }}"
+      JWT_SECRET: "${{ secrets.JWT_SECRET }}"
+      LINKEDIN_CLIENT_ID: "${{ secrets.LINKEDIN_CLIENT_ID }}"
+      LINKEDIN_CLIENT_SECRET: "${{ secrets.LINKEDIN_CLIENT_SECRET }}"
+      PORT: '3000'
+      NODE_ENV: 'production'
+    
+    port: 3000
+    resources:
+      cpu: 1
+      memory: 2Gi
+    
+    deploy:
+      - run: cd backend && npm install
+      - run: cd backend && npm run build
+      - run: cd backend && npx knex migrate:latest --env production
+      - run: cd backend && npx knex seed:run --env production
+      - run: npm start
+    
+  database:
+    type: azurerm_postgresql_server
+    sku: B_Gen5_2
+    version: '11'
+    storage_mb: 327680
+    backup_retention_days: 7
+    ssl_enforcement_enabled: true
+    
+  storage:
+    type: azurerm_storage_account
+    sku: Standard_LRS
+    
+  monitoring:
+    type: azurerm_application_insights
+    application_type: web

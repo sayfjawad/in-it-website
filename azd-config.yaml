@@ -1,0 +1,29 @@
+name: in-it-website
+
+infrastructure:
+  path: infrastructure
+  subscriptionId: "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+  resourceGroupName: "in-it-website-rg"
+
+services:
+  backend:
+    project: backend
+    host: appservice
+    language: node
+    runtime: node|18
+    env:
+      DATABASE_URL: "${{ secrets.DATABASE_URL }}"
+      JWT_SECRET: "${{ secrets.JWT_SECRET }}"
+      LINKEDIN_CLIENT_ID: "${{ secrets.LINKEDIN_CLIENT_ID }}"
+      LINKEDIN_CLIENT_SECRET: "${{ secrets.LINKEDIN_CLIENT_SECRET }}"
+      PORT: 3000
+      NODE_ENV: production
+  
+  frontend:
+    project: frontend
+    host: appservice
+    language: node
+    runtime: node|18
+    env:
+      VITE_API_BASE_URL: "https://${{ secrets.APP_URL }}/api"
+      NODE_ENV: production

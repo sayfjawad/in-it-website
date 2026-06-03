@@ -1,0 +1,25 @@
+name: in-it-website
+
+environment:
+  name: in-it-website
+  location: westeurope
+
+services:
+  backend:
+    project: ./backend
+    language: node
+    host: appservice
+    sku: S1
+    env:
+      DATABASE_URL: $(azure_sql_connection_string)
+      PORT: 3000
+      NODE_ENV: production
+    
+  frontend:
+    project: ./frontend
+    language: node
+    host: storage
+    sku: Standard_LRS
+    
+    
+azure_sql_connection_string: ""
